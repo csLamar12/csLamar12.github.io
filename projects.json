@@ -1,0 +1,1366 @@
+{
+  "projects": [
+    {
+      "id": "restora",
+      "name": "Restora",
+      "tagline": "A practice platform for physiotherapists: scheduling, clinical notes, exercise plans, video sessions and payments in one app.",
+      "category": "mobile",
+      "featured": true,
+      "years": "2026",
+      "status": "In use, pre-launch",
+      "statusKind": "live",
+      "role": "Sole developer",
+      "stack": [
+        "TypeScript",
+        "React Native",
+        "Expo",
+        "Python",
+        "FastAPI",
+        "MongoDB",
+        "Redis",
+        "WebSockets",
+        "Daily.co",
+        "Cloudflare",
+        "Railway"
+      ],
+      "summary": [
+        "One Expo codebase serves both sides of a physiotherapy practice. The physio gets a calendar with self-booking, SOAP notes with body-chart annotations, home exercise plans with adherence tracking, messaging, invoicing and a small rehab-product store. The client gets booking, their programme, chat with their physio and payments. A browser workspace covers desk work, and a static ops console handles licence verification and usage.",
+        "The backend is FastAPI on MongoDB with Redis for pub/sub and locks. Payments run end to end on WiPay, with a sub-account created per practice through WiPay's WAPI so money settles to the practice, not the platform. The API is live on Railway, the web surfaces on Cloudflare Workers, and the apps ship through TestFlight with over-the-air updates."
+      ],
+      "engineering": [
+        "Telehealth sessions are owned by the server, not the apps. A 30-second sweep asks Daily.co who is actually in each room and applies one rule: a room that has held two people must keep holding two, or the session is over. With a 150-second reconnect grace and a 15-minute no-show cutoff, a crashed app cannot leave a room billing by the minute.",
+        "Real-time messaging survives multiple uvicorn workers. Events publish to a Redis channel and every worker delivers to its own sockets. Presence lives in Redis with TTL-refreshed keys, so a dead worker stops claiming its users, and push notifications go out only when the user is connected nowhere.",
+        "Background jobs run in every worker, so each tick is claimed with a short Redis lock that is left to expire rather than released. The one job that must never double-send, the payment reminder ladder, claims each rung against a unique index instead.",
+        "Store checkout reserves stock with a conditional atomic increment per item, rolls back earlier reservations if a later item fails, honours an Idempotency-Key header for 24 hours, and a cleanup loop releases inventory from abandoned checkout sessions.",
+        "Browser WebSockets authenticate with one-minute single-purpose tickets bound to a tenant, so an access token never appears in a URL, a proxy log, or a shared clinic computer's history."
+      ],
+      "scale": "About 82,000 lines across the API, the mobile app and the web workspace. 74 mobile screens, 28 API domains, 96 backend test files, 454 commits.",
+      "links": [
+        {
+          "label": "restoraja.app",
+          "url": "https://restoraja.app",
+          "note": "product site"
+        },
+        {
+          "label": "Private repository",
+          "url": null,
+          "note": "code on request"
+        }
+      ],
+      "images": [
+        {
+          "src": "img/restora-1.jpg",
+          "alt": "Restora physio dashboard: upcoming bookings for the next 30 days and quick actions for calendar, clients, exercises, messages, store and billing.",
+          "phone": true
+        },
+        {
+          "src": "img/restora-2.jpg",
+          "alt": "Restora practice calendar for July with a booking selected.",
+          "phone": true
+        },
+        {
+          "src": "img/restora-3.jpg",
+          "alt": "A client record in Restora with clinical notes and history.",
+          "phone": true
+        },
+        {
+          "src": "img/restora-4.jpg",
+          "alt": "The Restora client app home screen.",
+          "phone": true
+        },
+        {
+          "src": "img/restora-5.jpg",
+          "alt": "Choosing a session type and time in the Restora client app.",
+          "phone": true
+        },
+        {
+          "src": "img/restora-6.jpg",
+          "alt": "A rehab product in the Restora in-app store.",
+          "phone": true
+        }
+      ],
+      "topology": {
+        "nodes": [
+          {
+            "id": "app",
+            "label": "Expo app (physio + client)",
+            "kind": "client"
+          },
+          {
+            "id": "web",
+            "label": "Web workspace",
+            "kind": "client"
+          },
+          {
+            "id": "api",
+            "label": "FastAPI on Railway",
+            "kind": "service"
+          },
+          {
+            "id": "redis",
+            "label": "Redis pub/sub + locks",
+            "kind": "data"
+          },
+          {
+            "id": "db",
+            "label": "MongoDB Atlas",
+            "kind": "data"
+          },
+          {
+            "id": "daily",
+            "label": "Daily.co video",
+            "kind": "external"
+          },
+          {
+            "id": "wipay",
+            "label": "WiPay + WAPI",
+            "kind": "external"
+          }
+        ],
+        "edges": [
+          [
+            "app",
+            "api"
+          ],
+          [
+            "web",
+            "api"
+          ],
+          [
+            "api",
+            "redis"
+          ],
+          [
+            "api",
+            "db"
+          ],
+          [
+            "api",
+            "daily"
+          ],
+          [
+            "api",
+            "wipay"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "northpoint",
+      "name": "NorthPoint Delivery",
+      "tagline": "Food and grocery delivery for a small Alaska town that DoorDash and Uber Eats do not serve. Four roles, one app.",
+      "category": "mobile",
+      "featured": true,
+      "years": "2025 to 2026",
+      "status": "Launching 2026",
+      "statusKind": "progress",
+      "role": "Sole developer",
+      "stack": [
+        "React Native",
+        "Expo",
+        "TypeScript",
+        "Node.js",
+        "Express",
+        "MongoDB",
+        "Socket.io",
+        "Stripe Checkout",
+        "Stripe Connect"
+      ],
+      "summary": [
+        "Healy and Denali Park get about 1,200 seasonal workers every summer and no delivery service. NorthPoint is the delivery platform for them. Customers browse restaurants and stores by region, build a cart, tip and pay. Restaurant owners manage menus with option groups, accept and advance orders, and see revenue with their Stripe payouts. Drivers claim deliveries, share live location and track hourly pay, tips and speed bonuses. An admin manages users, shifts, fees and feature flags.",
+        "All four roles live in one Expo app with one login, so there is one codebase and one App Store listing instead of four apps. A Node and Express API on MongoDB backs it, with Socket.io for live order and chat updates."
+      ],
+      "engineering": [
+        "Order pricing is driven by a platform fee config the admin can edit in the app: commission with a cap on small orders, a flat delivery fee, a service fee only under a threshold, and a bundling discount when a second order lands within ten minutes. Each order stores the original fee, the applied fee and the discount separately so past orders keep their historical maths.",
+        "Drivers are hourly employees, not gig workers. Earnings break down into base pay, all tips, and a speed bonus that only fires when pickup and delivery both beat their targets. Shift requests go through an admin approve, deny or modify flow.",
+        "The order lifecycle runs over sockets from pending to delivered. The driver app pushes GPS about every ten seconds only while a delivery is active, and the customer map shows restaurant, driver and customer pins with the route, then hides itself once the order is done.",
+        "Orders are finalised from Stripe's payment_intent.succeeded webhook, never from the client redirect, and restaurants onboard to Stripe Connect so payouts and the platform fee are separated in their own analytics.",
+        "Menu items carry option groups (required or optional, single or multi select, per-option pricing). The cart merges identical item and option combinations into one line and renders the option tree the same way for the kitchen and the driver's bag check."
+      ],
+      "scale": "Roughly 40 distinct screens across customer, restaurant, driver and admin. A 200-item end-to-end test checklist. Marketing site live, investor deck done.",
+      "links": [
+        {
+          "label": "northpointdelivery.com",
+          "url": "https://northpointdelivery.com",
+          "note": "product site"
+        },
+        {
+          "label": "Private repository",
+          "url": null,
+          "note": "code on request"
+        }
+      ],
+      "images": [
+        {
+          "src": "img/northpoint-delivery-7.jpg",
+          "alt": "Browsing a restaurant menu in NorthPoint Delivery, with dishes, prices and prep times.",
+          "phone": true
+        },
+        {
+          "src": "img/northpoint-delivery-8.jpg",
+          "alt": "A NorthPoint cart with three items and an order summary.",
+          "phone": true
+        },
+        {
+          "src": "img/northpoint-delivery-2.jpg",
+          "alt": "Checkout with tip selector and order summary.",
+          "phone": true
+        },
+        {
+          "src": "img/northpoint-delivery-3.jpg",
+          "alt": "Restaurant analytics: weekly earnings, platform fee, order stats and Stripe balance.",
+          "phone": true
+        },
+        {
+          "src": "img/northpoint-delivery-4.jpg",
+          "alt": "Driver earnings screen with base pay, tips and speed bonus.",
+          "phone": true
+        },
+        {
+          "src": "img/northpoint-delivery-6.jpg",
+          "alt": "Admin platform settings with the editable fee structure and feature flags.",
+          "phone": true
+        }
+      ],
+      "topology": {
+        "nodes": [
+          {
+            "id": "app",
+            "label": "Expo app (4 roles)",
+            "kind": "client"
+          },
+          {
+            "id": "api",
+            "label": "Node + Express API",
+            "kind": "service"
+          },
+          {
+            "id": "ws",
+            "label": "Socket.io",
+            "kind": "service"
+          },
+          {
+            "id": "db",
+            "label": "MongoDB",
+            "kind": "data"
+          },
+          {
+            "id": "stripe",
+            "label": "Stripe Checkout + Connect",
+            "kind": "external"
+          }
+        ],
+        "edges": [
+          [
+            "app",
+            "api"
+          ],
+          [
+            "app",
+            "ws"
+          ],
+          [
+            "api",
+            "db"
+          ],
+          [
+            "api",
+            "stripe"
+          ],
+          [
+            "stripe",
+            "api"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "storefront",
+      "name": "Storefront",
+      "tagline": "A complete online shop that becomes a different business by changing settings, not by forking code.",
+      "category": "web",
+      "featured": true,
+      "years": "2026",
+      "status": "In progress",
+      "statusKind": "progress",
+      "role": "Sole developer",
+      "stack": [
+        "Python",
+        "FastAPI",
+        "MongoDB",
+        "TypeScript",
+        "Next.js",
+        "React",
+        "Tailwind",
+        "Zustand",
+        "WiPay"
+      ],
+      "summary": [
+        "Two services: a FastAPI and MongoDB API, and a Next.js storefront with an admin console. One deployment is one shop, and the shop's whole identity comes from a single API call: layout, palette, trade type, fonts, logo. A farm shop selling eggs by the dozen and a hardware yard selling rope by the metre run identical code.",
+        "It covers a catalogue with weighed and measured selling units, a server-side cart, guest checkout, card payments and cash on delivery, pin-based delivery zoning, pre-order supply windows, an admin with analytics and an inventory audit trail, and a POS bridge so counter sales and web sales draw from one stock pool."
+      ],
+      "engineering": [
+        "Stock cannot oversell. A reservation is a single find_one_and_update whose filter checks on-hand minus reserved is at least the quantity and whose update increments reserved in the same operation. Commit is claimed on the order with a flag, so a webhook and a status poll arriving together cannot decrement twice.",
+        "The cart lives on the server and the browser holds only an opaque token. Every read recomputes totals from the catalogue, so a price change or a withdrawn product shows as a notice instead of being silently charged. The frontend never computes a total.",
+        "Pricing works in integer minor units with one rounding per division. Tax is per line so zero-rated flour and standard-rated hammers can share a receipt, inclusive tax is extracted and exclusive tax added, and an order-level discount is spread pro rata before tax is recomputed.",
+        "Delivery uses a GPS pin, not an address line. The server resolves the pin against ordered delivery zones with a haversine check and never sends zone geometry to the browser, so the fee cannot be edited from the console. A poor fix warns; a very poor one is refused.",
+        "Admin authorisation is capability-based. Every endpoint declares the capability it needs, roles are only presets, and the staff record is re-read per request, so unticking one box takes effect immediately. The POS bridge is idempotent on receipt number so a retry over a bad connection cannot sell twice."
+      ],
+      "scale": "About 33,000 lines: a 15,000-line Python API with 136 tests, and an 18,000-line Next.js front end with ten shop routes and ten admin screens.",
+      "links": [
+        {
+          "label": "Private repository",
+          "url": null,
+          "note": "code on request"
+        }
+      ],
+      "images": [],
+      "topology": {
+        "nodes": [
+          {
+            "id": "shop",
+            "label": "Next.js storefront",
+            "kind": "client"
+          },
+          {
+            "id": "admin",
+            "label": "Admin console",
+            "kind": "client"
+          },
+          {
+            "id": "pos",
+            "label": "POS till",
+            "kind": "client"
+          },
+          {
+            "id": "api",
+            "label": "FastAPI",
+            "kind": "service"
+          },
+          {
+            "id": "auth",
+            "label": "anchor-auth kit",
+            "kind": "service"
+          },
+          {
+            "id": "db",
+            "label": "MongoDB",
+            "kind": "data"
+          },
+          {
+            "id": "wipay",
+            "label": "WiPay",
+            "kind": "external"
+          }
+        ],
+        "edges": [
+          [
+            "shop",
+            "api"
+          ],
+          [
+            "admin",
+            "api"
+          ],
+          [
+            "pos",
+            "api"
+          ],
+          [
+            "api",
+            "auth"
+          ],
+          [
+            "api",
+            "db"
+          ],
+          [
+            "api",
+            "wipay"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "tenants",
+      "name": "AnchorPoint Tenants",
+      "tagline": "Rental property management for landlords, where several landlord organisations share one deployment and rent settles to each landlord's own account.",
+      "category": "web",
+      "featured": false,
+      "years": "2026",
+      "status": "Complete, private deployment",
+      "statusKind": "done",
+      "role": "Sole developer",
+      "stack": [
+        "Python",
+        "FastAPI",
+        "MongoDB",
+        "TypeScript",
+        "Next.js",
+        "React",
+        "Cloudflare R2",
+        "WiPay"
+      ],
+      "summary": [
+        "One backend and one front end host many unrelated landlords, each with their own properties, units, tenants, leases, rent ledger and payment credentials. Admins run tenant intake, upload leases for in-app review and signing, and manage maintenance, a document vault with expiry tracking, reminders and a dashboard. Tenants see statements, pay rent online, sign leases through per-signer links and file maintenance requests.",
+        "Rent settles to each landlord's own WiPay merchant account, never a platform account. That keeps the platform on the right side of Bank of Jamaica payment service provider licensing, and it shaped a lot of the design."
+      ],
+      "engineering": [
+        "Organisation isolation is enforced structurally, not by convention. Org identity comes only from the URL path, every access decision re-reads a membership record per request, one repository layer is the only code allowed to query the database, and a CI script walks the AST of every other module and fails the build if a query escapes it.",
+        "Rent above WiPay's per-transaction cap is split by a pure, unit-tested planner into the fewest evenly sized charges that sum exactly to the total, with every checkout URL minted up front so a tenant can pay in any order. Settlement is exactly-once under callback redelivery through two independent unique indexes.",
+        "The ledger is append-only: corrections are reversal entries, never edits. Contractual balance and arrears are kept as separate figures, and only arrears drives late fees, so a tenant does not appear to owe the whole year on move-in day.",
+        "Lease signing writes a tamper-evident hash chain. The genesis hash is the SHA-256 of the exact PDF bytes the signer saw, each signature event hashes its payload plus the previous hash, there is no update or delete route for events, and a public verify page replays the chain.",
+        "Per-organisation payment keys are stored AES-256-GCM encrypted with the org id as associated data, and the app refuses to boot unless tokens are RS256 with an audience claim, because the Next.js side verifies with the public key only."
+      ],
+      "scale": "About 19,000 lines of first-party code: 17 API routers, 19 services, 17 test modules, and 17 web pages across the admin, tenant portal, signing and verification flows.",
+      "links": [
+        {
+          "label": "Private repository",
+          "url": null,
+          "note": "code on request"
+        }
+      ],
+      "images": [],
+      "topology": {
+        "nodes": [
+          {
+            "id": "admin",
+            "label": "Landlord admin (Next.js)",
+            "kind": "client"
+          },
+          {
+            "id": "tenant",
+            "label": "Tenant portal",
+            "kind": "client"
+          },
+          {
+            "id": "api",
+            "label": "FastAPI",
+            "kind": "service"
+          },
+          {
+            "id": "db",
+            "label": "MongoDB Atlas",
+            "kind": "data"
+          },
+          {
+            "id": "r2",
+            "label": "Cloudflare R2 (leases, docs)",
+            "kind": "data"
+          },
+          {
+            "id": "wipay",
+            "label": "WiPay, per landlord",
+            "kind": "external"
+          }
+        ],
+        "edges": [
+          [
+            "admin",
+            "api"
+          ],
+          [
+            "tenant",
+            "api"
+          ],
+          [
+            "api",
+            "db"
+          ],
+          [
+            "api",
+            "r2"
+          ],
+          [
+            "api",
+            "wipay"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "tracker",
+      "name": "Business Tracker",
+      "tagline": "A shared finance tracker for several small businesses at once, in US and Jamaican dollars.",
+      "category": "web",
+      "featured": false,
+      "years": "2026",
+      "status": "Live",
+      "statusKind": "live",
+      "role": "Sole developer",
+      "stack": [
+        "TypeScript",
+        "Next.js",
+        "React",
+        "MongoDB",
+        "Tailwind",
+        "SWR",
+        "Railway",
+        "Cloudflare"
+      ],
+      "summary": [
+        "Each business can have subsidiaries with rolled-up overviews, inline-editable income and expense tables, recurring transaction rules, plans, an operating phase with notes, and a twelve-month trend chart. Teams share businesses through owner-gated invites and get notified when mentioned in any notes field.",
+        "It started life as a Python desktop app and was rewritten as a web app. Authentication is delegated to a separate auth service and this app only verifies tokens."
+      ],
+      "engineering": [
+        "Session tokens are split by cookie scope: the short-lived access token is on the root path, while the seven-day rotating refresh token is scoped to the auth path only and strict same-site, so the long-lived credential is never sent with ordinary requests.",
+        "Recurring transactions are materialised lazily on read. The recurrence maths steps from the original anchor date each time, so the 31st of January gives the 28th of February and then the 31st of March. A unique partial index makes concurrent materialisation idempotent, and a forward-only high-water mark stops deleted occurrences from being regenerated.",
+        "Every transaction stores the exchange rate at creation, so totals and trends convert history at its original rate into the viewer's display currency instead of restating the past when the rate changes.",
+        "Expired sessions refresh transparently on two paths, with a server-side single-flight map keyed by refresh token so concurrent refreshes coalesce and rotation cannot falsely log a user out."
+      ],
+      "scale": "About 6,700 lines of TypeScript: 30 API route handlers, 17 components, 10 collections.",
+      "links": [
+        {
+          "label": "tracker.anchorpointja.com",
+          "url": "https://tracker.anchorpointja.com",
+          "note": "live, sign-in required"
+        },
+        {
+          "label": "GitHub",
+          "url": "https://github.com/csLamar12/business-tracker",
+          "note": "public"
+        }
+      ],
+      "images": [
+        {
+          "src": "img/business-tracker-1.jpg",
+          "alt": "The Business Tracker sign-in page.",
+          "phone": false
+        }
+      ],
+      "topology": {
+        "nodes": [
+          {
+            "id": "web",
+            "label": "Next.js app",
+            "kind": "client"
+          },
+          {
+            "id": "routes",
+            "label": "Route handlers",
+            "kind": "service"
+          },
+          {
+            "id": "auth",
+            "label": "anchor-auth service",
+            "kind": "service"
+          },
+          {
+            "id": "db",
+            "label": "MongoDB",
+            "kind": "data"
+          },
+          {
+            "id": "mail",
+            "label": "Email (SMTP)",
+            "kind": "external"
+          }
+        ],
+        "edges": [
+          [
+            "web",
+            "routes"
+          ],
+          [
+            "routes",
+            "auth"
+          ],
+          [
+            "routes",
+            "db"
+          ],
+          [
+            "routes",
+            "mail"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "kits",
+      "name": "Payments and auth kits",
+      "tagline": "Three reusable FastAPI kits for taking card payments and signing users in, built once so new apps never re-code them.",
+      "category": "backend",
+      "featured": false,
+      "years": "2026",
+      "status": "Live",
+      "statusKind": "live",
+      "role": "Sole developer",
+      "stack": [
+        "Python",
+        "FastAPI",
+        "MongoDB",
+        "Redis",
+        "httpx",
+        "JWT (RS256)",
+        "pytest",
+        "TypeScript",
+        "Expo SDK",
+        "Railway"
+      ],
+      "summary": [
+        "Three small services that share one philosophy: fix the amount or the identity on the server, treat everything from the browser as untrusted, and fail closed. A payments service sells fixed-price items, operator-issued invoices and free amounts through WiPay's hosted checkout. A WiPay WAPI client wraps every endpoint, with the real API behaviour documented where the vendor docs are wrong. And anchor-auth is a drop-in JWT auth package for FastAPI with a matching Expo client SDK.",
+        "They are mounted as libraries in Restora, Storefront, Tenants and the Business Tracker, and the payments service is live behind anchorpointja.com."
+      ],
+      "engineering": [
+        "Every payment is verified twice. The callback hash is checked against the amount the server stored at session creation, never the amount in the callback, and then a server-to-server read of the transaction must agree. If they disagree, the server-side read wins and the order stays pending.",
+        "Paid is write-once at the database level: one find_one_and_update filtered on state not equal to paid, so a late or forged failure callback cannot move a settled order backwards. Verified against a real MongoDB, not only the mock.",
+        "Prices never come from the browser. Fixed items and invoices are priced from a server-side table or the issued record, and an amount in the request body is ignored rather than validated. Invoice numbers carry a random suffix so the public lookup endpoint cannot be walked.",
+        "Merchant notification is exactly-once: the callback and the status poll both try, an atomic claim means only one wins, and a failed send releases the claim for retry without ever blocking the payment.",
+        "anchor-auth carries a token version on both access and refresh tokens, so a password reset ends every outstanding session. Apple and Google sign-in verify id tokens against JWKS with pinned issuer and audience, and the client SDK's interceptor uses a single-flight lock so a burst of 401s triggers exactly one refresh."
+      ],
+      "scale": "About 5,900 lines across three kits, with 53 payment tests, 30 WAPI tests and 7 auth test modules.",
+      "links": [
+        {
+          "label": "Live behind anchorpointja.com",
+          "url": "https://anchorpointja.com/#book",
+          "note": "consultation checkout"
+        },
+        {
+          "label": "Private repositories",
+          "url": null,
+          "note": "code on request"
+        }
+      ],
+      "images": [],
+      "topology": {
+        "nodes": [
+          {
+            "id": "site",
+            "label": "Any app or site",
+            "kind": "client"
+          },
+          {
+            "id": "pay",
+            "label": "anchorpoint-pay",
+            "kind": "service"
+          },
+          {
+            "id": "wapi",
+            "label": "wipay-wapi client",
+            "kind": "service"
+          },
+          {
+            "id": "auth",
+            "label": "anchor-auth",
+            "kind": "service"
+          },
+          {
+            "id": "db",
+            "label": "MongoDB",
+            "kind": "data"
+          },
+          {
+            "id": "wipay",
+            "label": "WiPay",
+            "kind": "external"
+          }
+        ],
+        "edges": [
+          [
+            "site",
+            "pay"
+          ],
+          [
+            "site",
+            "auth"
+          ],
+          [
+            "pay",
+            "wapi"
+          ],
+          [
+            "wapi",
+            "wipay"
+          ],
+          [
+            "pay",
+            "db"
+          ],
+          [
+            "auth",
+            "db"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "wayfinder",
+      "name": "WayFinder360",
+      "tagline": "A courier back end that plans the shortest route across a day's stops and tracks each parcel from intake to drop-off.",
+      "category": "backend",
+      "featured": false,
+      "years": "2025",
+      "status": "Prototype",
+      "statusKind": "proto",
+      "role": "Sole developer",
+      "stack": [
+        "Python",
+        "Flask",
+        "Google OR-Tools",
+        "Google Maps APIs",
+        "MySQL",
+        "JWT",
+        "bcrypt"
+      ],
+      "summary": [
+        "A Flask API for a parcel delivery service. Couriers create shipments against customers and saved addresses, group them into routes, and ask the server to reorder a route's stops for the shortest driving time. The response includes one Google Maps directions link per leg, so a driver can tap through the route leg by leg.",
+        "A geocoding layer resolves each coordinate to its town and parish, which is how Jamaican addresses actually decompose, and generates Plus Codes for addresses that have no street number."
+      ],
+      "engineering": [
+        "Route optimisation is a real travelling-salesman solve, not a nearest-neighbour sort: an OR-Tools routing model with a cheapest-arc first solution and guided local search, capped at ten seconds, using travel time as the cost.",
+        "The Distance Matrix API caps origins and destinations per request, so the full N by N matrix is tiled from 10 by 10 sub-calls and stitched back together. Unreachable pairs are stored as infinity so the solver never routes through them.",
+        "Every solved matrix is cached by its coordinate set, so re-optimising the same stops costs zero API calls. The API is billed per element, so this is the difference between a viable product and an expensive one.",
+        "Reverse geocoding for many stops runs through a small thread pool, and stop priority is derived from age at read time rather than stored, so it can never go stale."
+      ],
+      "scale": "About 1,800 lines of Python, 30 endpoints, 9 database service modules.",
+      "links": [
+        {
+          "label": "Private repository",
+          "url": null,
+          "note": "code on request"
+        }
+      ],
+      "images": [],
+      "topology": {
+        "nodes": [
+          {
+            "id": "app",
+            "label": "Courier client",
+            "kind": "client"
+          },
+          {
+            "id": "api",
+            "label": "Flask API",
+            "kind": "service"
+          },
+          {
+            "id": "solver",
+            "label": "OR-Tools solver",
+            "kind": "service"
+          },
+          {
+            "id": "db",
+            "label": "MySQL",
+            "kind": "data"
+          },
+          {
+            "id": "cache",
+            "label": "Matrix cache",
+            "kind": "data"
+          },
+          {
+            "id": "gmaps",
+            "label": "Google Maps APIs",
+            "kind": "external"
+          }
+        ],
+        "edges": [
+          [
+            "app",
+            "api"
+          ],
+          [
+            "api",
+            "solver"
+          ],
+          [
+            "api",
+            "db"
+          ],
+          [
+            "solver",
+            "cache"
+          ],
+          [
+            "solver",
+            "gmaps"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "voyce",
+      "name": "Voyce",
+      "tagline": "A civic reporting platform that routes citizens' reports to the right government agency, with anonymity built in where it matters.",
+      "category": "mobile",
+      "featured": false,
+      "years": "2026",
+      "status": "In progress",
+      "statusKind": "progress",
+      "role": "Sole developer",
+      "stack": [
+        "Python",
+        "FastAPI",
+        "MongoDB",
+        "Redis",
+        "Celery",
+        "WebSockets",
+        "TypeScript",
+        "React Native",
+        "Flet"
+      ],
+      "summary": [
+        "Citizens report infrastructure, utility, environment, community and crime issues from a mobile app. Each report is routed to the correct agency with a copy to the constituency leader. Citizens also receive verified announcements, payout notices, live election results by constituency, and a directory of ministers and MPs. Officials and agency officers manage everything from a desktop and web dashboard.",
+        "It is one monorepo: an Expo citizen app, a FastAPI backend with Redis and Celery, and a Python desktop dashboard that is a pure client of the API."
+      ],
+      "engineering": [
+        "Crime reports are anonymised at a single server-side enforcement point. The citizen id is dropped before insert, only the constituency is kept, and the reporter's location is displaced by a random offset of up to about 400 metres, so police can triage by area without pinpointing the reporter.",
+        "Crime report visibility fails closed: only an active officer whose agency resolves to the police can read or update them. Every other role, including admin, is excluded, and probing a crime report by id returns 404 rather than 403 so its existence is not disclosed.",
+        "The anonymisation test suite is a release gate. It inspects the stored BSON directly to prove no citizen id lands on disk, that repeated reports do not average back to the true location, and that no subcategory can redirect a crime report away from the police.",
+        "National identifiers are stored as keyed HMAC-SHA256 hashes, so lookups stay deterministic but a database breach alone cannot rebuild them. Rate limiting is Redis-backed and deliberately fails open, so a cache outage cannot stop someone reporting a burst main or a crime in progress."
+      ],
+      "scale": "About 23,000 lines across 12 backend route modules, 17 mobile screens with offline sync, and 12 dashboard pages.",
+      "links": [
+        {
+          "label": "Private repository",
+          "url": null,
+          "note": "code on request"
+        }
+      ],
+      "images": [],
+      "topology": {
+        "nodes": [
+          {
+            "id": "app",
+            "label": "Citizen app (Expo)",
+            "kind": "client"
+          },
+          {
+            "id": "dash",
+            "label": "Government dashboard (Flet)",
+            "kind": "client"
+          },
+          {
+            "id": "api",
+            "label": "FastAPI",
+            "kind": "service"
+          },
+          {
+            "id": "workers",
+            "label": "Celery workers",
+            "kind": "service"
+          },
+          {
+            "id": "redis",
+            "label": "Redis",
+            "kind": "data"
+          },
+          {
+            "id": "db",
+            "label": "MongoDB",
+            "kind": "data"
+          },
+          {
+            "id": "fcm",
+            "label": "Push (FCM)",
+            "kind": "external"
+          }
+        ],
+        "edges": [
+          [
+            "app",
+            "api"
+          ],
+          [
+            "dash",
+            "api"
+          ],
+          [
+            "api",
+            "workers"
+          ],
+          [
+            "api",
+            "redis"
+          ],
+          [
+            "api",
+            "db"
+          ],
+          [
+            "workers",
+            "fcm"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "domino",
+      "name": "Domino",
+      "tagline": "Real-time four-player Jamaican domino for phones, with bots that reason about what you are holding.",
+      "category": "mobile",
+      "featured": false,
+      "years": "2026",
+      "status": "Prototype",
+      "statusKind": "proto",
+      "role": "Sole developer",
+      "stack": [
+        "Python",
+        "FastAPI",
+        "WebSockets",
+        "SQLAlchemy",
+        "TypeScript",
+        "React Native",
+        "Expo",
+        "Zustand"
+      ],
+      "summary": [
+        "Players create or join rooms by code, pay an entry fee from an in-app wallet, and play through the full ritual: the shuffler sweeps face-down bones around the felt with a finger, each player taps to draw seven, hands are revealed, and tiles are dragged onto the chain. The server holds the authoritative state, runs per-turn timers with auto-play, drives up to three bots for practice rooms, and settles the pot when a side reaches six.",
+        "It is a game, but the interesting problems are distributed-systems problems: a server that is the single source of truth, per-viewer state where only your own hand is populated, and a table that must never stall when someone disconnects."
+      ],
+      "engineering": [
+        "The bot never peeks. It counts pips (each value appears eight times in 28 tiles), subtracts the board and its own hand to know what remains among opponents, and records every pass as a denial set so it can identify certain blocks. Each legal move is scored with weighted terms and a small random tie-break so bots do not play identically.",
+        "Turn timing is asyncio tasks keyed by room: a 20-second timer per turn, two extensions per player per game, auto-play on expiry, and a 5-second fallback when the current player disconnects. The WebSocket ping interval had to be raised after keepalives were kicking clients during bot think pauses.",
+        "The wallet is a ledger: every credit or debit writes a transaction row with a balance snapshot. Room join is idempotent by checking for an existing entry-fee transaction before charging, so a retried request cannot double-charge.",
+        "The shuffle is physics-lite on the client: the finger pushes any bone within a radius with linear falloff, then a collision pass settles them, done with a plain PanResponder after a frozen-object crash forced a rewrite away from worklets."
+      ],
+      "scale": "About 11,000 lines: a 4,800-line backend whose game handler alone is 1,400 lines, and a 6,000-line Expo app.",
+      "links": [
+        {
+          "label": "Private repository",
+          "url": null,
+          "note": "code on request"
+        }
+      ],
+      "images": [],
+      "topology": {
+        "nodes": [
+          {
+            "id": "app",
+            "label": "Expo app",
+            "kind": "client"
+          },
+          {
+            "id": "ws",
+            "label": "WebSocket game handler",
+            "kind": "service"
+          },
+          {
+            "id": "engine",
+            "label": "Game engine + bots",
+            "kind": "service"
+          },
+          {
+            "id": "rest",
+            "label": "REST (auth, rooms, wallet)",
+            "kind": "service"
+          },
+          {
+            "id": "db",
+            "label": "SQLite via SQLAlchemy",
+            "kind": "data"
+          }
+        ],
+        "edges": [
+          [
+            "app",
+            "ws"
+          ],
+          [
+            "app",
+            "rest"
+          ],
+          [
+            "ws",
+            "engine"
+          ],
+          [
+            "rest",
+            "db"
+          ],
+          [
+            "ws",
+            "db"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "relay",
+      "name": "Relay",
+      "tagline": "A live room-status and room-move board that keeps a hotel's front desk, housekeeping and bell staff on the same page.",
+      "category": "web",
+      "featured": false,
+      "years": "2026",
+      "status": "Complete, private",
+      "statusKind": "done",
+      "role": "Sole developer",
+      "stack": [
+        "TypeScript",
+        "Next.js",
+        "React",
+        "MongoDB",
+        "Mongoose",
+        "Pusher",
+        "Tailwind",
+        "Zod"
+      ],
+      "summary": [
+        "Guest services mark rooms checkout, stayover or vacant. Housekeeping marks them dirty, clean or inspected. Bell staff work a first-in-first-out queue of room moves and swaps. Every change is pushed instantly to every open screen. Admins approve staff by employee id before they can sign up, build roles from atomic capabilities, and export a two-year activity log. A hidden owner console provisions hotels and controls each one's subscription.",
+        "Seed data models a real multi-building resort property across three named areas."
+      ],
+      "engineering": [
+        "Permissions are resolved from the live database on every request, not from the token, so a role edit or a deactivation takes effect on the next request instead of at token expiry.",
+        "Realtime is tenant-isolated at the transport layer: every channel is a private channel named with the hotel's id, and the channel auth route checks the caller holds that channel's capability and rejects any channel belonging to another hotel.",
+        "Multi-tenancy was retrofitted with compound unique indexes on hotel plus room, key and code, replacing global uniques, with a backfill migration that stamps the hotel id on legacy rows. Every mutation filters by both id and hotel, so a move id from another hotel returns 404.",
+        "Signup enumeration is closed: an admin pre-approves an employee id that expires unused after 24 hours, lookup and signup return one generic failure for taken, unapproved and expired ids, and the client IP is taken from the right-most forwarded hop, the one appended by the platform's proxy, rather than the spoofable left-most value."
+      ],
+      "scale": "About 10,000 lines: 36 API routes, 11 pages, 9 models, 7 seed and migration scripts.",
+      "links": [
+        {
+          "label": "Private repository",
+          "url": null,
+          "note": "code on request"
+        }
+      ],
+      "images": [],
+      "topology": {
+        "nodes": [
+          {
+            "id": "desk",
+            "label": "Front desk",
+            "kind": "client"
+          },
+          {
+            "id": "hk",
+            "label": "Housekeeping",
+            "kind": "client"
+          },
+          {
+            "id": "bell",
+            "label": "Bell staff",
+            "kind": "client"
+          },
+          {
+            "id": "app",
+            "label": "Next.js app",
+            "kind": "service"
+          },
+          {
+            "id": "pusher",
+            "label": "Pusher private channels",
+            "kind": "external"
+          },
+          {
+            "id": "db",
+            "label": "MongoDB Atlas",
+            "kind": "data"
+          }
+        ],
+        "edges": [
+          [
+            "desk",
+            "app"
+          ],
+          [
+            "hk",
+            "app"
+          ],
+          [
+            "bell",
+            "app"
+          ],
+          [
+            "app",
+            "pusher"
+          ],
+          [
+            "app",
+            "db"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "lex",
+      "name": "Lex",
+      "tagline": "A personal AI chief of staff for macOS that watches inbox, calendar and files, triages what matters, and asks before it acts.",
+      "category": "desktop",
+      "featured": false,
+      "years": "2026",
+      "status": "Personal tool, prototype",
+      "statusKind": "proto",
+      "role": "Sole developer",
+      "stack": [
+        "Python",
+        "FastAPI",
+        "PyWebView",
+        "pyobjc",
+        "MongoDB",
+        "APScheduler",
+        "Claude",
+        "Gemini",
+        "Google APIs"
+      ],
+      "summary": [
+        "A native macOS agent: a FastAPI backend on a background thread, a WebKit window plus a menu bar item on the main thread, and MongoDB for state. Every fifteen minutes it scans Gmail, Calendar and Notion, triages each item cheaply with a small model, escalates the important ones to a large model for reasoning, and surfaces drafts and actions as cards that need human approval before anything is sent or deleted. Chat with it in the app, on Telegram or on WhatsApp; all channels share one persistent session.",
+        "Built as personal software, not a product. It is here because the routing, fallback and approval mechanics are the interesting part."
+      ],
+      "engineering": [
+        "A four-tier triage router scores each item, then sends it to escalate, surface, digest or silent based on the score. Some action types, like replying to an email or deleting a file, always surface for approval regardless of score.",
+        "A multi-provider fallback chain parses the retry delay out of a rate-limit error, blocks that provider for that window, and moves to the next one, recording estimated token usage per provider.",
+        "The filesystem tool resolves every path and rejects anything outside the home directory or inside SSH, GPG, cloud credential or password-manager folders. Deletes always require an approval card.",
+        "Decision analysis records every approve, deny and dismiss with action type, source and time of day, and proposes auto-approve rules only for combinations with at least 90 percent approval over at least five samples."
+      ],
+      "scale": "About 24,000 lines of Python with roughly 850 tests across 14 test files.",
+      "links": [
+        {
+          "label": "Private, personal software",
+          "url": null,
+          "note": "not distributed"
+        }
+      ],
+      "images": [],
+      "topology": {
+        "nodes": [
+          {
+            "id": "ui",
+            "label": "macOS window + menu bar",
+            "kind": "client"
+          },
+          {
+            "id": "chat",
+            "label": "Telegram / WhatsApp",
+            "kind": "client"
+          },
+          {
+            "id": "api",
+            "label": "FastAPI + scheduler",
+            "kind": "service"
+          },
+          {
+            "id": "router",
+            "label": "Triage router",
+            "kind": "service"
+          },
+          {
+            "id": "db",
+            "label": "MongoDB",
+            "kind": "data"
+          },
+          {
+            "id": "llm",
+            "label": "Claude, Gemini, fallbacks",
+            "kind": "external"
+          },
+          {
+            "id": "google",
+            "label": "Gmail, Calendar",
+            "kind": "external"
+          }
+        ],
+        "edges": [
+          [
+            "ui",
+            "api"
+          ],
+          [
+            "chat",
+            "api"
+          ],
+          [
+            "api",
+            "router"
+          ],
+          [
+            "router",
+            "llm"
+          ],
+          [
+            "api",
+            "google"
+          ],
+          [
+            "api",
+            "db"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "novascript",
+      "name": "NovaScript",
+      "category": "language",
+      "featured": false,
+      "years": "2026",
+      "status": "Complete",
+      "statusKind": "done",
+      "role": "Team project, university",
+      "tagline": "A small teaching language with its own lexer, parser, interpreter, desktop IDE and web playground.",
+      "stack": [
+        "Python",
+        "PLY (lex/yacc)",
+        "Tkinter",
+        "Streamlit",
+        "Graphviz",
+        "Gemini"
+      ],
+      "summary": [
+        "An educational language with variables, display, if and else, while and for loops, try and catch, blocks and break, built for a university course on programming language analysis. The repository holds the full pipeline: a lexer, an LALR parser that builds a typed syntax tree, a semantic analyser that checks declarations and scope, and a tree-walking interpreter.",
+        "It ships three front ends: a command line with a REPL, a desktop IDE with tabs for tokens, parse tree, syntax tree, symbol table and errors, and a web playground that draws the trees. An assistant backed by a language model explains code and errors using a system prompt that embeds the grammar. Built with three teammates at the University of Technology, Jamaica."
+      ],
+      "engineering": [
+        "The four stages share one error handler. Each tags errors as lexical, syntax, semantic or runtime with line and column, and the pipeline stops at the first failing phase, so a student sees the earliest real cause rather than a cascade.",
+        "The parser is an LALR grammar with a six-level precedence table and a newline token as the statement terminator, which is why the web playground quietly appends a trailing newline that the text area strips.",
+        "Scoping is a stack of dictionaries with a fresh scope pushed per loop iteration and per branch, and break is a flag that unwinds to the nearest loop. Loops are capped at ten thousand iterations, so an infinite loop cannot hang the IDE or the hosted playground.",
+        "The IDE draws parse trees on a canvas with a hand-written layout: leaf-count widths and an adaptive column width from the longest label, so sibling boxes never overlap, with a pop-out window for large trees."
+      ],
+      "scale": "About 5,100 lines of Python; the IDE alone is 2,000 lines.",
+      "links": [
+        {
+          "label": "GitHub",
+          "url": "https://github.com/csLamar12/minilang",
+          "note": "public"
+        }
+      ],
+      "images": [],
+      "topology": {
+        "nodes": [
+          {
+            "id": "src",
+            "label": "Source text",
+            "kind": "client"
+          },
+          {
+            "id": "lex",
+            "label": "Lexer",
+            "kind": "service"
+          },
+          {
+            "id": "parse",
+            "label": "LALR parser",
+            "kind": "service"
+          },
+          {
+            "id": "sem",
+            "label": "Semantic analyser",
+            "kind": "service"
+          },
+          {
+            "id": "interp",
+            "label": "Interpreter",
+            "kind": "service"
+          },
+          {
+            "id": "ide",
+            "label": "IDE and web playground",
+            "kind": "client"
+          }
+        ],
+        "edges": [
+          [
+            "src",
+            "lex"
+          ],
+          [
+            "lex",
+            "parse"
+          ],
+          [
+            "parse",
+            "sem"
+          ],
+          [
+            "sem",
+            "interp"
+          ],
+          [
+            "interp",
+            "ide"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "atlas",
+      "name": "Atlas",
+      "category": "desktop",
+      "featured": false,
+      "years": "2024",
+      "status": "Prototype",
+      "statusKind": "proto",
+      "role": "Sole developer",
+      "tagline": "A desktop file browser that shows local drives and Google Drive side by side and summarises whatever file you click.",
+      "stack": [
+        "Java 21",
+        "Swing",
+        "JavaFX media",
+        "Maven",
+        "Google Drive API",
+        "Vertex AI (Gemini)",
+        "Apache Tika"
+      ],
+      "summary": [
+        "A Java Swing file manager. It lists mounted volumes with their real labels, browses folders with back and forward history, and previews images, text and video in a side pane. After a Google sign-in it mounts the user's Drive as another volume, walking the Drive API to build a folder tree, downloading files on demand and exporting native Docs, Sheets and Slides to PDF.",
+        "When a file is selected, a summary panel sends it to a multimodal model: images, video and audio go as raw bytes, and everything else is text-extracted first. An earlier plain-Java version handled local drives only."
+      ],
+      "engineering": [
+        "File type is detected from magic bytes, not the extension. The first eight bytes are matched against about 35 signatures, the zip header is disambiguated into docx, xlsx or pptx, and unknown files fall back to a printable-ASCII scan to decide whether they are text.",
+        "Google Drive is presented as just another volume: Drive metadata is converted into the same node model the local browser uses, and folder children are fetched lazily and cached by file id. Human-readable Drive paths are reconstructed by walking parent ids up to the root.",
+        "Opening a Drive file downloads it to a temp folder, exports Google formats to PDF, hands it to the OS default app, and a single-thread executor polls until the file disappears before cleaning up.",
+        "Files go to the model in the right modality. Images, video and audio are sent as bytes with a MIME type; everything else is parsed with Tika and only the first sixth, a middle slice and the last sixth are sent, to stay inside the token budget."
+      ],
+      "scale": "About 3,350 lines of Java across two repositories.",
+      "links": [
+        {
+          "label": "Private repository",
+          "url": null,
+          "note": "code on request"
+        }
+      ],
+      "images": [],
+      "topology": {
+        "nodes": [
+          {
+            "id": "ui",
+            "label": "Swing window",
+            "kind": "client"
+          },
+          {
+            "id": "fs",
+            "label": "Local volumes",
+            "kind": "data"
+          },
+          {
+            "id": "drive",
+            "label": "Google Drive API",
+            "kind": "external"
+          },
+          {
+            "id": "tika",
+            "label": "Tika text extraction",
+            "kind": "service"
+          },
+          {
+            "id": "llm",
+            "label": "Gemini on Vertex AI",
+            "kind": "external"
+          }
+        ],
+        "edges": [
+          [
+            "ui",
+            "fs"
+          ],
+          [
+            "ui",
+            "drive"
+          ],
+          [
+            "ui",
+            "tika"
+          ],
+          [
+            "tika",
+            "llm"
+          ],
+          [
+            "ui",
+            "llm"
+          ]
+        ]
+      }
+    }
+  ]
+}
