@@ -150,7 +150,7 @@ def cv_html() -> str:
     <h2>Experience</h2>
     <div class="xp"><div class="mono">2024 to now</div><div><b>Co-founder and lead developer, AnchorPoint Systems</b>
       <span>A software studio in Westmoreland building apps, websites and business systems for clients in Jamaica and beyond. I design, build, deploy and run every product below, end to end: mobile and web front ends, FastAPI and Node back ends on MongoDB and Redis, WiPay and Stripe payment integrations, and Cloudflare and Railway infrastructure.</span></div></div>
-    <div class="xp"><div class="mono">2021 to 2025</div><div><b>BSc Computer Science, University of Technology, Jamaica</b>
+    <div class="xp"><div class="mono">2021 to 2026</div><div><b>BSc Computer Science, University of Technology, Jamaica</b>
       <span>Including NovaScript, a teaching language with its own lexer, parser, interpreter and IDE, built for a programming language analysis course.</span></div></div>
 
     <h2>Skills, counted from the projects below</h2>{skills}
