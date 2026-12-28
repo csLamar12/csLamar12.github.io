@@ -7,8 +7,8 @@
       "category": "mobile",
       "featured": true,
       "years": "2026",
-      "status": "In use, pre-launch",
-      "statusKind": "live",
+      "status": "In testing, not shipped yet",
+      "statusKind": "progress",
       "role": "Sole developer",
       "stack": [
         "TypeScript",
@@ -152,7 +152,7 @@
       "category": "mobile",
       "featured": true,
       "years": "2025 to 2026",
-      "status": "Launching 2026",
+      "status": "Launching April 2027",
       "statusKind": "progress",
       "role": "Sole developer",
       "stack": [
